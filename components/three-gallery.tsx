@@ -74,9 +74,10 @@ export function ThreeGallery() {
     const disposables: Array<{ dispose: () => void }> = [];
     const frameMat = new THREE.MeshStandardMaterial({ color: 0x1b1b19, roughness: 0.5, metalness: 0.3 });
     const edgeMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+    const cardGeo = new THREE.PlaneGeometry(cardW, cardH);
     const frameGeo = new THREE.BoxGeometry(cardW + 0.12, cardH + 0.12, 0.08);
     const frameEdgeGeo = new THREE.EdgesGeometry(frameGeo);
-    disposables.push(frameMat, edgeMat, frameGeo, frameEdgeGeo);
+    disposables.push(frameMat, edgeMat, cardGeo, frameGeo, frameEdgeGeo);
 
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
@@ -98,10 +99,7 @@ export function ThreeGallery() {
         opacity: 1,
         toneMapped: false,
       });
-      // Start at frame size; resize to the image's natural aspect once loaded.
-      const photoGeo = new THREE.PlaneGeometry(cardW, cardH);
-      disposables.push(photoMat, photoGeo);
-      const photo = new THREE.Mesh(photoGeo, photoMat);
+      const photo = new THREE.Mesh(cardGeo, photoMat);
       photo.position.z = 0.046;
       holder.add(photo);
 
@@ -110,25 +108,25 @@ export function ThreeGallery() {
         (texture) => {
           texture.colorSpace = THREE.SRGBColorSpace;
           texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+          texture.wrapS = THREE.ClampToEdgeWrapping;
+          texture.wrapT = THREE.ClampToEdgeWrapping;
 
           const img = texture.image as { width?: number; height?: number } | undefined;
           const w = img?.width || 0;
           const h = img?.height || 0;
           if (w > 0 && h > 0) {
-            // Contain-fit: preserve the photo's real aspect ratio inside the frame.
+            // Cover-fit: fill the rectangle completely without stretching (crop overflow).
             const imgAspect = w / h;
             const cardAspect = cardW / cardH;
-            let pw = cardW;
-            let ph = cardH;
             if (imgAspect > cardAspect) {
-              ph = cardW / imgAspect; // wider photo: fit width, letterbox
+              const scale = cardAspect / imgAspect; // show centered slice of width
+              texture.repeat.set(scale, 1);
+              texture.offset.set((1 - scale) / 2, 0);
             } else {
-              pw = cardH * imgAspect; // taller photo: fit height, pillarbox
+              const scale = imgAspect / cardAspect; // show centered slice of height
+              texture.repeat.set(1, scale);
+              texture.offset.set(0, (1 - scale) / 2);
             }
-            photo.geometry.dispose();
-            const fittedGeo = new THREE.PlaneGeometry(pw, ph);
-            photo.geometry = fittedGeo;
-            disposables.push(fittedGeo);
           }
 
           photoMat.map = texture;
