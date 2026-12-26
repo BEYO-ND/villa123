@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { formatCurrency, formatDateLong } from "@/lib/format";
 import type { ReservationStatus } from "@/lib/types";
+import { ReservationReceipt } from "@/components/reservation-receipt";
 
 export function StatusLookup() {
   const sp = useSearchParams();
@@ -69,6 +70,23 @@ export function StatusLookup() {
           </div>
           {status.notes && <p className="mt-6 text-[15px] leading-[1.8] text-[#3a3a37]">{status.notes}</p>}
           <p className="mt-6 text-[13px] text-[#62625d]">If you need help, please contact the Villa 123 team and mention your reference.</p>
+
+          <ReservationReceipt
+            data={{
+              reference: status.reference,
+              statusLabel: status.statusLabel,
+              checkIn: status.checkIn,
+              checkOut: status.checkOut,
+              nights: status.nights,
+              adults: status.adults,
+              children: status.children,
+              guestName: status.guestName,
+              total: status.total,
+              currency: status.currency,
+              trackingToken: token.trim(),
+              paymentStatus: status.paymentStatus,
+            }}
+          />
         </div>
       )}
     </div>

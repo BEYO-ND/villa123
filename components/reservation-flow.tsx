@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { site } from "@/lib/site";
 import { formatCurrency, formatDateLong, nightsBetween, todayISO } from "@/lib/format";
 import type { AvailabilityResult, ReservationResponse } from "@/lib/types";
+import { ReservationReceipt } from "@/components/reservation-receipt";
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -342,6 +343,23 @@ export function ReservationFlow() {
               <a className="btn-primary" href={`/reservations/status?token=${encodeURIComponent(result.trackingToken)}`}>Check Request Status</a>
               <a className="btn-outline" href="/contact">Contact Us</a>
             </div>
+
+            <ReservationReceipt
+              data={{
+                reference: result.reference,
+                statusLabel: result.statusLabel || "Pending Management Approval",
+                checkIn: result.checkIn,
+                checkOut: result.checkOut,
+                nights: result.nights,
+                adults: result.adults,
+                children: result.children,
+                guestName: result.guestName,
+                email: result.email,
+                total: result.total,
+                currency: result.currency,
+                trackingToken: result.trackingToken,
+              }}
+            />
           </div>
         )}
       </div>
