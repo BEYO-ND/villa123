@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
-const workspaceRoot = "/home/dulshan/Desktop/BEYOND Software Creation";
-
 const nextConfig: NextConfig = {
-  outputFileTracingRoot: workspaceRoot,
+  // Keep tracing rooted to this project so builds work outside the local machine.
+  outputFileTracingRoot: process.cwd(),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
